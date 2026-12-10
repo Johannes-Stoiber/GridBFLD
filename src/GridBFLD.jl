@@ -44,7 +44,7 @@ function bin_particles(pos, hsml, boxsize, Ngrid, T, periodic)
     Np      = length(hsml)
     nslabs  = cld(Ngrid, T)
     idx     = Ngrid / boxsize
-    counts  = zeros(Int, nslabs)
+    counts  = zeros(Int64, nslabs)
     cost    = zeros(Float64, nslabs)          # rough work estimate per slab
 
     # pass 1: count
@@ -127,14 +127,12 @@ function deposit_slab!(grid::AbstractArray{T,4}, px, py, pz, hsml, mass, rho, ax
     end
 end
 
-function loop_through_particles(grid, pos, hsml, mass, rho, bfld, boxsize, kernel;
-                                periodic = true, slab_thickness = 0, verbose = false)
+function loop_through_particles(grid::AbstractArray{T,4}, pos::Matrix, hsml::Vector, mass::Vector, rho::Vector, bfld::Matrix, boxsize::Real, kernel; periodic::Bool = true, slab_thickness::Union{Integer,Nothing} = nothing, verbose::Bool = false) where T
     Ngrid  = size(grid, 2)
-    T      = slab_thickness > 0 ? slab_thickness :
-             max(1, cld(Ngrid, 8 * Threads.nthreads()))
-    nslabs = cld(Ngrid, T)
+    slab_thickness = isnothing(slab_thickness) ? max(1, cld(Ngrid, 8 * Threads.nthreads())) : slab_thickness
+    nslabs = cld(Ngrid, slab_thickness)
 
-    list, starts, cost = bin_particles(pos, hsml, boxsize, Ngrid, T, periodic)
+    list, starts, cost = bin_particles(pos, hsml, boxsize, Ngrid, slab_thickness, periodic)
     order   = sortperm(cost, rev = true)             # heaviest slabs first
     p       = Progress(nslabs)
     counter = Threads.Atomic{Int}(0)
@@ -148,8 +146,8 @@ function loop_through_particles(grid, pos, hsml, mass, rho, bfld, boxsize, kerne
                 n > nslabs && break
 
                 s    = order[n]
-                kmin = (s - 1)*T + 1
-                kmax = min(s*T, Ngrid)
+                kmin = (s - 1)*slab_thickness + 1
+                kmax = min(s*slab_thickness, Ngrid)
 
                 if verbose
                     println("Working on slab $n (order index $s, rows $kmin:$kmax)")
@@ -168,7 +166,7 @@ function loop_through_particles(grid, pos, hsml, mass, rho, bfld, boxsize, kerne
     end
 end
 
-function loop_through_files(basename, grid, snmin, snmax, boxsize, k; center = nothing, padding = 200, slab_thickness = 0, use_keys = false, periodic = true, verbose = false)
+function loop_through_files(basename::String, grid::AbstractArray{T,4}, snmin::Integer, snmax::Integer, boxsize::Real, k; center::Union{Nothing, Vector} = nothing, padding::Real = 200, slab_thickness::Integer = 0, use_keys::Bool = false, periodic::Bool = true, verbose::Bool = false) where T
 	for sn in snmin:snmax
 		snap = basename*".$sn"
 		h = read_header(snap)
