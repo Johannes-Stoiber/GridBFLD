@@ -5,34 +5,78 @@ using GadgetIO
 using HDF5
 using GridBFLD
 
+function read_params(filename::String; verbose::Bool=true, divider::String="=", skipcomments::Bool = true, comments::String = "#")
+    params = Dict{String, String}()
+    println("Reading parameters from file...")
+    open(filename, "r") do file
+        for line in eachline(file)
+            line = strip(line)
+            #if verbose; println(line); end
+            #Skip empty lines and comments
+            if isempty(line) || ( startswith(line ,comments) && skipcomments ) 
+                #if verbose; println("skipped"); end
+                continue
+            end 
+            key, value = split(line, divider, limit=2)
+            params[strip(key)] = strip(value)
+            result = strip(key)*"="*strip(value)
+            if verbose; println(result); end 
+        end 
+    end
+    return params
+end 
+
 function main()
+	params = read_params(ARGS[1])
 	#Input Parameters
-	#snapbase = "/project/ocean2/users/jstoiber/sims/Box4/hr_mhd_bturb/snapdir_009/snap_009"
-	#outname = "/project/ocean2/users/jstoiber/gridded/Box4_hr_mhd_bturb_009"
-	snapbase = "/project/ocean3/Local/3072/nonrad_mhd_crs_new/snapdir_000/snap_000"
-	outname = "/project/ocean2/users/jstoiber/gridded/SLOW-3072-mhd-1024-0-2048"
-
-	# Cut out center 250 Mpc/h of Box
-	center = [500,500,500].*1e3/2
-	WorkingBoxSize = 250 * 1e3
-	###################################################
-	#### for Zoom In Simulation of other cut outs #####
-	#center = vec(read_subfind(subbase, "GPOS", [0])) #kpc/h 
-	#rvir = read_subfind(subbase, "RCRI", [0])[1] #kpc/h 
-	#WorkingBoxSize = 6rvir
-	###################################################
-
-	Ngrid = 1024
-	snmin = 0
-	snmax = 2047
-	#k = GridBFLD.WendlandC4(3) # SLOW_Bturb
-	k = GridBFLD.WendlandC4(3) # SLOW_CRs
-	#k = GridBFLD.WendlandC6(3) # What Box4_test was run with, = 295 DesNumNgb
-	#k = GridBFLD.Cubic(3)	    # What P-Extract uses, also uses 295 DesNumNgb
-	use_keys = true
-	slab_thickness_boost = 1.
-
+	snapbase = params["snapbase"]
+	outname = params["outname"]
+	snmin = parse(Int64, params["snmin"])
+	snmax = parse(Int64, params["snmax"])
+	Ngrid = parse(Int64, params["Ngrid"])
+	use_keys = parse(Bool, params["use_keys"])
+	slab_thickness_boost = parse(Float64, params["slab_thickness_boost"])
+	xcenter = parse(Float64, params["xcenter"])
+	ycenter = parse(Float64, params["ycenter"])
+	zcenter = parse(Float64, params["zcenter"])
+	WorkingBoxSize = parse(Float64, params["WorkingBoxSize"])
+	zoomin = parse(Bool, params["zoomin"])
+	k = params["k"]
+	
 	#Calculated Parameters
+	center = [xcenter,ycenter,zcenter]
+	if any(center .< 0)
+		center = nothing
+	end 
+	
+	if WorkingBoxSize < 0
+		WorkingBoxSize = nothing
+	end
+	#### for Zoom In Simulation of other cut outs #####
+	if zoomin
+		subbase = params["subbase"]
+		center = vec(read_subfind(subbase, "GPOS", [0])) #kpc/h 
+		rvir = read_subfind(subbase, "RCRI", [0])[1] #kpc/h 
+		rvir_factor = parse(Float64, params["rvir_factor"])
+		WorkingBoxSize = rvir_fator*rvir
+	end
+	
+	if k == "WendlandC2"
+		k = GridBFLD.WendlandC2(3)
+	elseif k == "WendlandC4"
+		k = GridBFLD.WendlandC4(3)
+	elseif k == "WendlandC6"
+		k = GridBFLD.WendlandC6(3)
+	elseif k == "WendlandC8"
+		k = GridBFLD.WendlandC8(3)
+	elseif k == "Cubic"
+		k = GridBFLD.Cubic(3)
+	elseif k == "Quintic"
+		k = GridBFLD.Quintic(3)
+	else
+		error("Requested Kernel not available!")
+	end 
+
 	outname = outname*"-$(Ngrid)-$(snmin)-$(snmax)-$(WorkingBoxSize)"
 	numfiles = snmax - snmin + 1
 	slab_thickness = Int(ceil(max(1, slab_thickness_boost*cld(Ngrid, 8 * Threads.nthreads()))))

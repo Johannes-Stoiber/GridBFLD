@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "775a74b5011ff325a78125dccb4483b396dcf4c6"
+project_hash = "ba100f5f6fdd59c17281fb7aabcbbb3a8af837d3"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -182,12 +182,6 @@ deps = ["Dates", "DelimitedFiles", "Downloads", "LinearAlgebra", "PrecompileTool
 path = "/home/j/Johannes.Stoiber/.julia/dev/GadgetIO.jl/"
 uuid = "826b50da-1eb7-48f3-bd4b-d2350582c309"
 version = "0.8.3"
-
-[[deps.GridBFLD]]
-deps = ["GadgetIO", "ProgressMeter", "SPHKernels"]
-path = "/home/j/Johannes.Stoiber/.julia/dev/GridBFLD/"
-uuid = "c1eb9d5f-2c9d-4e69-9509-9bccf4cabdf0"
-version = "0.1.0"
 
 [[deps.HDF5]]
 deps = ["Compat", "HDF5_jll", "Libdl", "MPIPreferences", "Mmap", "Preferences", "Printf", "Random", "Requires", "UUIDs"]

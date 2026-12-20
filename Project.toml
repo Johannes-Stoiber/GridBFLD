@@ -1,6 +1,10 @@
+name = "GridBFLD"
+uuid = "49cc2001-13c8-48ba-88e2-cfbb3c528a7f"
+version = "0.1.0"
+authors = ["Johannes Stoiber <Johannes.Stoiber@lmu.de>"]
+
 [deps]
 GadgetIO = "826b50da-1eb7-48f3-bd4b-d2350582c309"
-GridBFLD = "c1eb9d5f-2c9d-4e69-9509-9bccf4cabdf0"
 HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
 MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
 MPIPreferences = "3da0fdf6-3ccc-4f1b-acd9-58baa6c99267"
@@ -13,7 +17,6 @@ SPHKernels = "54ab9b88-2582-4358-b400-8014666a1730"
 
 [sources]
 GadgetIO = {path = "/home/j/Johannes.Stoiber/.julia/dev/GadgetIO.jl/"}
-GridBFLD = {path = "/home/j/Johannes.Stoiber/.julia/dev/GridBFLD/"}
 MyIO = {path = "/home/j/Johannes.Stoiber/.julia/dev/MyIO/"}
 PythonPlotStyle = {path = "/home/j/Johannes.Stoiber/.julia/dev/PythonPlotStyle.jl/"}
 PythonPlotUtils = {path = "/home/j/Johannes.Stoiber/.julia/dev/PythonPlotUtils.jl/"}
