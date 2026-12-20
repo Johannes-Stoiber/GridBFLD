@@ -5,30 +5,37 @@ using GadgetIO
 using HDF5
 using GridBFLD
 
-function main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
+function main()
 	#Input Parameters
-	#snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_000"
-	#outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-000"
+	#snapbase = "/project/ocean2/users/jstoiber/sims/Box4/hr_mhd_bturb/snapdir_009/snap_009"
+	#outname = "/project/ocean2/users/jstoiber/gridded/Box4_hr_mhd_bturb_009"
+	snapbase = "/project/ocean3/Local/3072/nonrad_mhd_crs_new/snapdir_000/snap_000"
+	outname = "/project/ocean2/users/jstoiber/gridded/SLOW-3072-mhd-1024-0-2048"
 
-	#center = nothing
-	#WorkingBoxSize = nothing
-	#### for Zoom In Simulation or other cut outs #####
+	# Cut out center 250 Mpc/h of Box
+	center = [500,500,500].*1e3/2
+	WorkingBoxSize = 250 * 1e3
+	###################################################
+	#### for Zoom In Simulation of other cut outs #####
 	#center = vec(read_subfind(subbase, "GPOS", [0])) #kpc/h 
 	#rvir = read_subfind(subbase, "RCRI", [0])[1] #kpc/h 
 	#WorkingBoxSize = 6rvir
 	###################################################
 
-	#Ngrid = 1024
-	#snmin = 0
-	#snmax = 1023
-	#k = GridBFLD.WendlandC4(3)
-	#use_keys = false
-	#slab_thickness_boost = 1.
+	Ngrid = 1024
+	snmin = 0
+	snmax = 2047
+	#k = GridBFLD.WendlandC4(3) # SLOW_Bturb
+	k = GridBFLD.WendlandC4(3) # SLOW_CRs
+	#k = GridBFLD.WendlandC6(3) # What Box4_test was run with, = 295 DesNumNgb
+	#k = GridBFLD.Cubic(3)	    # What P-Extract uses, also uses 295 DesNumNgb
+	use_keys = true
+	slab_thickness_boost = 1.
 
 	#Calculated Parameters
-	outname = outname*"-$(Ngrid)-$(snmin)-$(snmax)"
+	outname = outname*"-$(Ngrid)-$(snmin)-$(snmax)-$(WorkingBoxSize)"
 	numfiles = snmax - snmin + 1
-        slab_thickness = Int(ceil(max(1, slab_thickness_boost*cld(Ngrid, 8 * Threads.nthreads()))))
+	slab_thickness = Int(ceil(max(1, slab_thickness_boost*cld(Ngrid, 8 * Threads.nthreads()))))
 	h = read_header(snapbase*".0")
 	boxsize = !isnothing(WorkingBoxSize) ? WorkingBoxSize : h.boxsize
 	snmax = min(snmax,numfiles-1)
@@ -45,47 +52,8 @@ function main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k,
 		write(f, "Bx", grid[1,:,:,:])
 		write(f, "By", grid[2,:,:,:])
 		write(f, "Bz", grid[3,:,:,:])
+		write(f, "z", h.z )
 	end
 end
 
-function run()
-    Ngrid = 2014
-    snmin = 0
-    snmax = 1023 
-    k = GridBFLD.WendlandC4(3)
-    use_keys = false
-    slab_thickness_boost = 1.
-    center = nothing
-    WorkingBoxSize = nothing
-	
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_000"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-000"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-   
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_001"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-001"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-    
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_002"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-002"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-    
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_003"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-003"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-    
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_004"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-004"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-    
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_005"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-005"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-    
-    snapbase = "/hppfs/scratch/09/di93buc2/sims/Local/3072/SLOW_bturb/snapdir_000/snap_006"
-    outname = "/dss/dssfs02/pr62go/pr62go-dss-0001/Local/3072/nonrad_mhd_bturb/SLOW-3072-bturb-006"
-    main(snapbase, outname, center, WorkingBoxSize, Ngrid, snmin, snmax, k, use_keys, slab_thickness_boost)
-end 
-
-#main()
-run()
+main()

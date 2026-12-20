@@ -1,16 +1,19 @@
-name = "GridBFLD"
-uuid = "c1eb9d5f-2c9d-4e69-9509-9bccf4cabdf0"
-version = "0.1.0"
-authors = ["Johannes Stoiber <jstoiber@usm.lmu.de>"]
-
 [deps]
 GadgetIO = "826b50da-1eb7-48f3-bd4b-d2350582c309"
+GridBFLD = "c1eb9d5f-2c9d-4e69-9509-9bccf4cabdf0"
+HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
+MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
+MPIPreferences = "3da0fdf6-3ccc-4f1b-acd9-58baa6c99267"
+MyIO = "3879ed9c-c0b2-4661-8ac6-907389db81e6"
 ProgressMeter = "92933f4c-e287-5a05-a399-4b506db050ca"
+PythonPlot = "274fc56d-3b97-40fa-a1cd-1b4a50311bf9"
+PythonPlotStyle = "1c850b40-e118-423e-9247-69b43aac1948"
+PythonPlotUtils = "ac1e61f7-6f07-4d98-9195-e3056dbd6b34"
 SPHKernels = "54ab9b88-2582-4358-b400-8014666a1730"
 
 [sources]
 GadgetIO = {path = "/home/j/Johannes.Stoiber/.julia/dev/GadgetIO.jl/"}
-
-[compat]
-ProgressMeter = "1.13.0"
-SPHKernels = "2.4.2"
+GridBFLD = {path = "/home/j/Johannes.Stoiber/.julia/dev/GridBFLD/"}
+MyIO = {path = "/home/j/Johannes.Stoiber/.julia/dev/MyIO/"}
+PythonPlotStyle = {path = "/home/j/Johannes.Stoiber/.julia/dev/PythonPlotStyle.jl/"}
+PythonPlotUtils = {path = "/home/j/Johannes.Stoiber/.julia/dev/PythonPlotUtils.jl/"}
